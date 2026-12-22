@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QALab — Interactive QA Engineering Showcase &amp; Test Lab</title>
+  <meta name="description" content="End-to-end interactive QA automation lab, bug-hunt simulator, API contract tester, risk matrix, and release sign-off dashboard." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">QALab <span class="badge-pill">LIVE SANDBOX</span></div>
+          <div class="brand-subtitle" id="headerSubtitle">Senior QA Engineer · Automation &amp; Release Readiness Showcase</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" id="btnCustomize" title="Customize name, role, and stack for your interview">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Customize Profile</span>
+        </button>
+        <button class="btn btn-ghost" id="btnTheme" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <span id="themeIcon">☀️</span>
+        </button>
+        <button class="btn btn-primary" id="btnQuickRun">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>Run All Tests</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" role="tablist" aria-label="QALab Modules">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="overview">Overview &amp; Gate</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="runner">Live Test Lab</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="api">API Contract Studio</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="bugs">Bug Reports <span class="count-pill" id="bugCountBadge">0</span></button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="strategy">Risk &amp; Strategy</button>
+    </nav>
+
+    <main class="content">
+      <!-- ==================== TAB 1: OVERVIEW ==================== -->
+      <section class="tab-panel active" id="tab-overview" role="tabpanel">
+        <div class="hero-card">
+          <div class="hero-left">
+            <div class="eyebrow" id="profileRole">QA ENGINEER · END-TO-END QUALITY ARCHITECTURE</div>
+            <h1 class="hero-title" id="profileName">Quality Assurance Showcase</h1>
+            <p class="hero-desc" id="profileBio">
+              Interactive quality engineering sandbox built to demonstrate real-time automated test execution,
+              defect triage, API contract verification, risk-based prioritization, and release go/no-go gating.
+            </p>
+            <div class="chip-row" id="profileSkills"></div>
+            <div class="hero-cta">
+              <button class="btn btn-primary" data-jump="runner">Open Live Test Lab →</button>
+              <button class="btn btn-secondary" data-jump="api">Test Mock API</button>
+              <button class="btn btn-ghost" id="btnPrintReport">Export / Print Sign-Off</button>
+            </div>
+          </div>
+
+          <div class="gate-card" id="gateCard">
+            <div class="gate-label">RELEASE READINESS GATE</div>
+            <div class="gate-status status-idle" id="gateStatus">PENDING RUN</div>
+            <div class="gate-build">Build: <strong id="gateBuildLabel">v2.4.0-rc1 (Buggy)</strong></div>
+            <div class="gate-metrics">
+              <div><span class="gm-val" id="kpiPassRate">—</span><span class="gm-lbl">Pass Rate</span></div>
+              <div><span class="gm-val" id="kpiOpenCrit">0</span><span class="gm-lbl">Critical Bugs</span></div>
+              <div><span class="gm-val" id="kpiDuration">—</span><span class="gm-lbl">Suite Time</span></div>
+            </div>
+            <div class="gate-note" id="gateNote">Run the test suite to compute a live GO / NO-GO decision.</div>
+          </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="grid-4 mt-16">
+          <div class="stat-card">
+            <div class="stat-label">Automated Cases</div>
+            <div class="stat-value" id="statTotalTests">12</div>
+            <div class="stat-sub">UI · Logic · Security · A11y · API</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Passed / Failed</div>
+            <div class="stat-value"><span class="text-pass" id="statPassed">0</span> / <span class="text-fail" id="statFailed">0</span></div>
+            <div class="stat-sub">Last execution snapshot</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">API Contract Checks</div>
+            <div class="stat-value" id="statApiChecks">0</div>
+            <div class="stat-sub">Verified endpoints this session</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Quality Score</div>
+            <div class="stat-value" id="statQualityScore">—</div>
+            <div class="stat-sub">Weighted by defect severity</div>
+          </div>
+        </div>
+
+        <!-- Interview Walkthrough + Trend -->
+        <div class="grid-2 mt-16">
+          <div class="card">
+            <div class="card-header">
+              <h2>60-Second Interview Demo Script</h2>
+              <span class="tag">PRESENTATION GUIDE</span>
+            </div>
+            <ol class="demo-steps">
+              <li>
+                <strong>Show Failure Detection:</strong> Keep build on <code>v2.4.0-rc1 (Buggy)</code> and click
+                <em>Run All Tests</em>. Real assertions catch pricing, security, XSS, API SLA, and race-condition defects live.
+              </li>
+              <li>
+                <strong>Demonstrate Defect Triage:</strong> Open the <em>Bug Reports</em> tab to inspect auto-generated
+                Jira/Linear-ready tickets with severity, reproduction steps, and copy/export actions.
+              </li>
+              <li>
+                <strong>Verify API Contracts:</strong> Switch to <em>API Contract Studio</em>, tweak a JSON payload,
+                and run schema + SLA assertions. Export ready-to-paste Playwright/cURL code.
+              </li>
+              <li>
+                <strong>Prove Regression Fix:</strong> Flip build toggle to <code>v2.4.1 (Patched)</code>, re-run,
+                and watch the Release Gate turn <strong>GO</strong> with a clean trend delta.
+              </li>
+            </ol>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Execution Pass-Rate Trend</h2>
+              <span class="tag">RUN HISTORY</span>
+            </div>
+            <div id="trendChart" class="trend-chart">
+              <div class="empty-state">Execute the suite 1+ times to plot regression pass-rate history across builds.</div>
+            </div>
+            <div class="pyramid-mini mt-12">
+              <div class="card-subtitle">Target Test Pyramid Distribution</div>
+              <div class="pyramid-bars">
+                <div class="pbar"><span class="pbar-lbl">E2E / UI (15%)</span><div class="pbar-track"><div class="pbar-fill fill-amber" style="width:15%"></div></div></div>
+                <div class="pbar"><span class="pbar-lbl">API / Integration (35%)</span><div class="pbar-track"><div class="pbar-fill fill-blue" style="width:35%"></div></div></div>
+                <div class="pbar"><span class="pbar-lbl">Unit / Component (50%)</span><div class="pbar-track"><div class="pbar-fill fill-green" style="width:50%"></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: LIVE TEST LAB ==================== -->
+      <section class="tab-panel" id="tab-runner" role="tabpanel">
+        <div class="toolbar card">
+          <div class="toolbar-group">
+            <span class="toolbar-label">System Under Test (SUT):</span>
+            <div class="segmented" role="group" aria-label="Build selector">
+              <button class="seg-btn active" id="btnBuildBuggy" data-build="buggy">v2.4.0-rc1 · Buggy</button>
+              <button class="seg-btn" id="btnBuildFixed" data-build="fixed">v2.4.1 · Patched</button>
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <select id="suiteFilter" class="select" aria-label="Filter tests by category">
+              <option value="all">All Categories (12)</option>
+              <option value="Functional">Functional</option>
+              <option value="Boundary">Boundary</option>
+              <option value="Security">Security</option>
+              <option value="API">API Contract</option>
+              <option value="A11y">Accessibility</option>
+              <option value="Performance">Performance</option>
+            </select>
+            <button class="btn btn-primary" id="btnRunSuite">▶ Execute Suite</button>
+          </div>
+        </div>
+
+        <div class="grid-runner mt-16">
+          <!-- Test Cases Table -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Automated Test Execution Matrix</h2>
+              <span class="tag" id="runnerProgressLabel">Idle</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="runnerProgressFill"></div></div>
+            <div class="table-wrap mt-12">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Test Case</th>
+                    <th>Category</th>
+                    <th>Sev</th>
+                    <th>Status</th>
+                    <th>Time</th>
+                  </tr>
+                </thead>
+                <tbody id="testTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Live SUT Widget + Assertion Console -->
+          <div class="stack-16">
+            <div class="card">
+              <div class="card-header">
+                <h2>Live SUT: DemoShop Checkout</h2>
+                <span class="tag" id="sutTag">v2.4.0-rc1</span>
+              </div>
+              <form id="sutForm" class="sut-form" novalidate>
+                <div class="form-row">
+                  <label for="sutEmail">Email</label>
+                  <input id="sutEmail" type="email" value="qa.lead@example.com" />
+                </div>
+                <div class="form-row">
+                  <label for="sutPassword">Password</label>
+                  <input id="sutPassword" type="password" value="Secure#2026" />
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-row">
+                    <label for="sutQty">Qty ($49 ea)</label>
+                    <input id="sutQty" type="number" value="2" />
+                  </div>
+                  <div class="form-row">
+                    <label for="sutPromo">Promo Code</label>
+                    <input id="sutPromo" type="text" placeholder="SAVE20" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label for="sutNote">Delivery Note</label>
+                  <input id="sutNote" type="text" placeholder="Leave at reception" />
+                </div>
+                <div class="sut-footer">
+                  <div class="sut-total">Total: <strong id="sutTotal">$98.00</strong></div>
+                  <button type="submit" class="btn btn-secondary">Simulate Checkout</button>
+                </div>
+                <div id="sutFeedback" class="sut-feedback" aria-live="polite"></div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Assertion Console</h2>
+                <button class="btn-link" id="btnClearConsole">Clear</button>
+              </div>
+              <pre class="console-box" id="assertionConsole">[QALab] Ready. Select a build and click "Execute Suite" to run live assertions.</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: API CONTRACT STUDIO ==================== -->
+      <section class="tab-panel" id="tab-api" role="tabpanel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>Mock REST Request Builder</h2>
+              <span class="tag">CONTRACT &amp; SLA</span>
+            </div>
+            <div class="api-bar">
+              <select id="apiPreset" class="select" aria-label="Choose API endpoint preset"></select>
+              <button class="btn btn-primary" id="btnSendApi">Send Request</button>
+            </div>
+            <div class="api-meta mt-12">
+              <span class="method-pill" id="apiMethod">POST</span>
+              <code id="apiPath">/api/v2/auth/login</code>
+            </div>
+            <div class="form-row mt-12">
+              <label for="apiPayload">Request JSON Payload</label>
+              <textarea id="apiPayload" class="code-input" rows="8" spellcheck="false"></textarea>
+            </div>
+            <div class="api-assertions mt-12">
+              <label class="checkbox-inline"><input type="checkbox" id="chkSchema" checked /> Validate JSON Schema</label>
+              <label class="checkbox-inline"><input type="checkbox" id="chkSla" checked /> Assert SLA &lt; 300ms</label>
+              <label class="checkbox-inline"><input type="checkbox" id="chkHeaders" checked /> Check Security Headers</label>
+            </div>
+            <div class="snippet-actions mt-12">
+              <button class="btn btn-ghost btn-sm" id="btnCopyCurl">Copy cURL</button>
+              <button class="btn btn-ghost btn-sm" id="btnCopyPlaywright">Copy Playwright Test</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Response &amp; Contract Assertions</h2>
+              <span class="tag" id="apiStatusTag">No Request Sent</span>
+            </div>
+            <div class="api-checks" id="apiAssertionResults">
+              <div class="empty-state">Select a preset and click <strong>Send Request</strong> to validate HTTP status, schema types, latency SLA, and security headers.</div>
+            </div>
+            <div class="form-row mt-12">
+              <label>Response Body</label>
+              <pre class="console-box" id="apiResponseBody">// Response JSON will appear here</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: BUG REPORTS ==================== -->
+      <section class="tab-panel" id="tab-bugs" role="tabpanel">
+        <div class="toolbar card">
+          <div class="toolbar-group">
+            <h2 class="inline-title">Auto-Generated Defect Log</h2>
+            <span class="muted">Jira / Linear ready bug reports created from failed test assertions</span>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-ghost btn-sm" id="btnExportMd">Export Markdown</button>
+            <button class="btn btn-ghost btn-sm" id="btnExportCsv">Export CSV</button>
+            <button class="btn btn-secondary btn-sm" id="btnExportJson">Export JSON</button>
+          </div>
+        </div>
+        <div id="bugList" class="bug-list mt-16">
+          <div class="card empty-state">
+            No defects logged yet. Switch to <strong>v2.4.0-rc1 (Buggy)</strong> and run the test suite to capture actionable bug reports.
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: RISK & STRATEGY ==================== -->
+      <section class="tab-panel" id="tab-strategy" role="tabpanel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>Risk-Based Test Matrix</h2>
+              <span class="tag">IMPACT × LIKELIHOOD</span>
+            </div>
+            <div class="risk-grid" id="riskMatrix"></div>
+            <div class="risk-legend mt-12">
+              <span class="legend-dot dot-high"></span> P0 Critical (Full Regression + E2E)
+              <span class="legend-dot dot-med"></span> P1 High (API + Targeted UI)
+              <span class="legend-dot dot-low"></span> P2 Standard (Unit + Smoke)
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Regression Effort Estimator</h2>
+              <span class="tag">DYNAMIC</span>
+            </div>
+            <div class="slider-group">
+              <label>Total Test Cases: <strong id="lblCases">120</strong></label>
+              <input type="range" id="rngCases" min="20" max="500" step="10" value="120" />
+            </div>
+            <div class="slider-group">
+              <label>Automation Coverage: <strong id="lblAuto">72%</strong></label>
+              <input type="range" id="rngAuto" min="0" max="100" step="2" value="72" />
+            </div>
+            <div class="slider-group">
+              <label>Avg Manual Case Time (min): <strong id="lblMin">8</strong></label>
+              <input type="range" id="rngMin" min="2" max="20" step="1" value="8" />
+            </div>
+            <div class="calc-results mt-16">
+              <div class="calc-box"><span class="calc-lbl">Manual Only</span><strong id="outManual">16.0 hrs</strong></div>
+              <div class="calc-box"><span class="calc-lbl">Automated + Manual</span><strong id="outHybrid" class="text-pass">4.9 hrs</strong></div>
+              <div class="calc-box"><span class="calc-lbl">Time Saved / Release</span><strong id="outSaved" class="text-accent">69%</strong></div>
+            </div>
+            <p class="muted mt-12">
+              Adjust sliders during system-design interviews to quantify automation ROI and sprint release confidence.
+            </p>
+          </div>
+        </div>
+
+        <div class="card mt-16">
+          <div class="card-header">
+            <h2>CI/CD Quality Gate Blueprint</h2>
+            <span class="tag">SHIFT-LEFT PIPELINE</span>
+          </div>
+          <div class="pipeline-row">
+            <div class="pipe-stage">
+              <div class="pipe-num">01</div>
+              <div class="pipe-title">PR Check</div>
+              <div class="pipe-desc">Lint, Unit Tests, Static Security (SAST)</div>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-stage">
+              <div class="pipe-num">02</div>
+              <div class="pipe-title">Build &amp; Contract</div>
+              <div class="pipe-desc">API Schema Tests, Mock Integration (&lt; 3 min)</div>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-stage">
+              <div class="pipe-num">03</div>
+              <div class="pipe-title">Staging Gate</div>
+              <div class="pipe-desc">Playwright E2E Smoke, A11y &amp; Perf SLA</div>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-stage">
+              <div class="pipe-num">04</div>
+              <div class="pipe-title">Release Sign-Off</div>
+              <div class="pipe-desc">0 Sev-1 Bugs, ≥ 95% Pass Rate → GO</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>QALab · Self-contained zero-dependency QA showcase (runs offline &amp; deploys anywhere)</span>
+      <span id="footerStamp"></span>
+    </footer>
+  </div>
+
+  <!-- Customize Profile Modal -->
+  <div class="modal-backdrop hidden" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 id="modalTitle">Customize Interview Profile</h2>
+        <button class="btn-link" id="btnCloseModal" aria-label="Close modal">✕</button>
+      </div>
+      <p class="muted mb-12">Saved locally in your browser so you can personalize this link before any interview.</p>
+      <form id="profileForm" class="sut-form">
+        <div class="form-row">
+          <label for="inpName">Display Name / Headline</label>
+          <input id="inpName" type="text" required />
+        </div>
+        <div class="form-row">
+          <label for="inpRole">Role / Tagline</label>
+          <input id="inpRole" type="text" required />
+        </div>
+        <div class="form-row">
+          <label for="inpBio">Short Interview Pitch</label>
+          <textarea id="inpBio" class="code-input" rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <label for="inpSkills">Skills (comma-separated)</label>
+          <input id="inpSkills" type="text" placeholder="Playwright, Selenium, Postman, REST API, SQL, CI/CD" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="btnResetProfile">Reset Default</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
